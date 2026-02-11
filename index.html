@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Textarea</title>
+<title>Markdown Editor</title>
+<link rel="icon" type="image/png" href="logo.png">
 <style>
     * {
         margin: 0;
@@ -19,6 +20,48 @@
         html {
             background: #1e1e1e;
             color: #d4d4d4;
+        }
+    }
+
+    #toolbar {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        display: flex;
+        gap: 10px;
+        z-index: 100;
+        opacity: 0.3;
+        transition: opacity 0.2s;
+    }
+
+    #toolbar:hover {
+        opacity: 1;
+    }
+
+    .btn {
+        background: rgba(0, 0, 0, 0.05);
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-family: inherit;
+        color: inherit;
+        transition: background 0.2s;
+        backdrop-filter: blur(5px);
+    }
+
+    .btn:hover {
+        background: rgba(0, 0, 0, 0.1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.2);
         }
     }
 
@@ -160,10 +203,56 @@
     }
 </style>
 
+
+<div id="toolbar">
+    <button class="btn" onclick="copyLink()">Share</button>
+    <button class="btn" onclick="toggleHelp()">Help</button>
+</div>
+
 <div id="editor" contenteditable="true" spellcheck="true"></div>
+
+<dialog id="help-modal"
+    style="padding: 24px; border-radius: 8px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15); max-width: 400px; color: inherit; background: var(--bg, #fff);">
+    <h3 style="margin-bottom: 16px;">Markdown Shortcuts</h3>
+    <ul style="padding-left: 20px; line-height: 1.6;">
+        <li><code># Heading 1</code></li>
+        <li><code>## Heading 2</code></li>
+        <li><code>**Bold**</code></li>
+        <li><code>*Italic*</code></li>
+        <li><code>- List item</code></li>
+        <li><code>1. Numbered list</code></li>
+        <li><code>> Blockquote</code></li>
+        <li><code>`Code`</code></li>
+        <li><code>---</code> (Horizontal Rule)</li>
+        <li><code>[Link](url)</code></li>
+    </ul>
+    <div style="margin-top: 20px; text-align: right;">
+        <button class="btn" onclick="toggleHelp()">Close</button>
+    </div>
+</dialog>
 
 <script>
     const editor = document.getElementById('editor')
+    const helpModal = document.getElementById('help-modal')
+
+    // Dark mode check for modal background
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        helpModal.style.setProperty('--bg', '#2a2a2a');
+    }
+
+    function toggleHelp() {
+        if (helpModal.open) helpModal.close()
+        else helpModal.showModal()
+    }
+
+    function copyLink() {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            const btn = document.querySelector('button[onclick="copyLink()"]')
+            const original = btn.textContent
+            btn.textContent = 'Copied!'
+            setTimeout(() => btn.textContent = original, 2000)
+        })
+    }
 
     // ── Block-level transforms (on Enter or Space) ──
     const BLOCK_RULES = [
